@@ -26,7 +26,13 @@ exports.handler = async (event) => {
     `<b>Notes:</b> ${esc(d.notes)}`
   );
 
-  const res = await fetch(`https://api.telegram.org/bot${process.env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
+  // Accepts the full token in TELEGRAM_BOT_TOKEN, or split in two:
+  // TELEGRAM_BOT_ID (the digits before the colon) + TELEGRAM_BOT_TOKEN (the part after it).
+  let token = (process.env.TELEGRAM_BOT_TOKEN || "").trim();
+  const botId = (process.env.TELEGRAM_BOT_ID || "").trim().replace(/:$/, "");
+  if (botId && !token.includes(":")) token = `${botId}:${token}`;
+
+  const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
